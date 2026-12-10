@@ -1,0 +1,23 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Мой день</title>
+<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;600&family=Unbounded:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/base.css">
+<link rel="stylesheet" href="/css/tiles.css"></head><body>
+<div id="app" hidden>
+<header><div><h1 id="hello"></h1><div class="chips" id="chips"></div></div><button class="btn alt" onclick="logout()">Выйти</button></header>
+<main>
+<section class="tile t-prof"><h2>Профиль</h2><div id="prof"></div></section>
+<section class="tile t-cal"><h2>Календарь</h2><div class="row" style="justify-content:space-between"><button class="btn alt sm" onclick="shift(-1)" aria-label="Предыдущий месяц">‹</button><b id="mon"></b><button class="btn alt sm" onclick="shift(1)" aria-label="Следующий месяц">›</button></div><div class="cal" id="cal"></div><p class="mute" id="legend">Точка — есть отметки привычек за день (зелёная — все выполнены).</p></section>
+<section class="tile t-hab"><h2>Привычки <span class="mute" id="hday"></span></h2><div id="habs"></div><form class="row" onsubmit="addHab(event)"><input id="ht" placeholder="Новая привычка" maxlength="80" style="flex:1"><button class="btn">Добавить</button></form></section>
+<section class="tile t-fun"><h2>Развлечения на <span id="fday"></span></h2><span class="badge">Развлекательный контент, не прогноз</span><div id="fun"></div></section>
+<section class="tile t-news"><h2>Новости для вас</h2><div id="news"></div>
+<details id="adp"><summary>Как система подстраивается</summary><div id="adpb"></div></details></section>
+</main></div><div id="toast"></div>
+<script src="/js/api.js"></script>
+<script src="/js/datepick.js"></script>
+<script src="/js/profile.js"></script>
+<script src="/js/calendar.js"></script>
+<script src="/js/habits.js"></script>
+<script src="/js/fun.js"></script>
+<script src="/js/news.js"></script>
+<script src="/js/main.js"></script></body></html>

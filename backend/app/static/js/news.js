@@ -1,0 +1,13 @@
+async function loadNews(){$('news').innerHTML='<div class="skel"></div><div class="skel"></div><div class="skel"></div>';
+ try{const d=await api('/news');newsItems=d.items;let h='';
+ if(d.errors.length)h+=`<div class="err">Источник новостей недоступен для тем: ${d.errors.map(esc).join(', ')}. Показаны остальные.</div>`;
+ if(d.empty)h+='<div class="empty">Выберите интересы в профиле, и здесь появится подборка.</div>';
+ else if(!d.items.length&&!d.errors.length)h+='<div class="empty">По вашим темам пока нет свежих новостей.</div>';
+ else h+=d.items.map((n,i)=>`<div class="news"><div class="row"><span class="score" title="Итоговый балл">${n.score}</span><a href="${esc(n.url)}" target="_blank" rel="noopener">${esc(n.title)}</a></div>
+ <div class="mute">${esc(n.source)} · ${esc(n.topic)}</div><div class="row" style="margin-top:6px"><button class="btn alt sm mk ${n.mark>0?'on':''}" onclick="mark(${i},1)">Интересно</button><button class="btn alt sm mk bad" onclick="mark(${i},-1)">Не интересно</button><details style="margin:0"><summary class="mute">Почему здесь</summary><div class="why">${n.reasons.map(r=>`<div><span>${esc(r.factor)}</span><b>${r.value>0?'+':''}${r.value}</b></div>`).join('')}</div></details></div></div>`).join('');
+ if(d.hidden)h+=`<p class="mute">Скрыто новостей, помеченных «не интересно»: ${d.hidden}</p>`;$('news').innerHTML=h}
+ catch(e){$('news').innerHTML='<div class="err">'+esc(e.message)+'</div>'}loadAdp()}
+async function mark(i,v){const n=newsItems[i];await api('/news/feedback','POST',{url:n.url,title:n.title,topic:n.topic,source:n.source,value:v});toast(v>0?'Учли: больше похожего':'Учли: меньше похожего');loadNews()}
+async function loadAdp(){const a=await api('/news/adaptation'),I=a.initial,l=o=>Object.entries(o).filter(([,v])=>v).map(([k,v])=>`<div class="row" style="justify-content:space-between"><span>${esc(k)}</span><b>${v>0?'+':''}${v.toFixed(2)}</b></div>`).join('')||'<div class="mute">Пока нет оценок, поправки равны 0.</div>';
+ $('adpb').innerHTML=`<p class="mute">Балл новости = вес интереса (${I.interest}) + свежесть (до ${I.fresh_max}) + бонус возраста (${I.age}) + поправки от ваших оценок. «Интересно»: тема ${I.like_topic>0?'+':''}${I.like_topic}, источник +${I.like_source}. «Не интересно»: тема ${I.dislike_topic}, источник ${I.dislike_source}, новость скрывается. Поправки ограничены диапазоном ${I.clamp[0]}…${I.clamp[1]}. Состояние хранится в базе, пока вы его не сбросите.</p><b>Темы</b>${l(a.topics)}<b>Источники</b>${l(a.sources)}<p class="mute">Оценок: ${a.feedback.length}</p><button class="btn alt sm" onclick="resetAdp()">Сбросить адаптацию</button>`}
+async function resetAdp(){await api('/news/adaptation','DELETE');toast('Адаптация сброшена');loadNews()}

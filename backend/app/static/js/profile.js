@@ -1,0 +1,5 @@
+function drawProf(){const m=me;$('hello').textContent='Привет, '+m.display_name;$('chips').innerHTML=m.birth_date?`<span>${m.age} лет</span><span>${m.sign}</span>`:'<span>Заполните дату рождения</span>';
+ $('prof').innerHTML=`<label for="pn">Имя</label><input id="pn" value="${esc(m.display_name)}"><label for="pb">Дата рождения</label>${dateSelects('pb',m.birth_date)}
+ <label>Интересы (определяют подборку новостей)</label><div class="tags">${m.topics.map(t=>`<label><input type="checkbox" value="${t}" ${m.interests.includes(t)?'checked':''}>${t}</label>`).join('')}</div><div id="perr"></div><button class="btn" onclick="saveProf()">Сохранить</button>`}
+async function saveProf(){const bd=getDate('pb');if(!bd){$('perr').innerHTML='<div class="err">'+(bd===false?'Такой даты рождения не существует':'Укажите дату рождения: день, месяц и год')+'</div>';return}
+ try{me=await api('/profile','PUT',{display_name:$('pn').value,birth_date:bd,interests:[...document.querySelectorAll('.tags input:checked')].map(x=>x.value)});drawProf();toast('Профиль сохранён, подборка пересчитана');loadFun();loadNews()}catch(e){$('perr').innerHTML='<div class="err">'+esc(e.message)+'</div>'}}
